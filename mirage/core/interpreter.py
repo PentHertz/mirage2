@@ -183,7 +183,12 @@ class Interpreter:
 		This method enables the autocompletion mode.
 		'''
 		readline.set_completer_delims(';\t')
-		readline.parse_and_bind("tab: complete")
+		# libedit (macOS, and the python-build-standalone Pythons that uv installs) ignores GNU
+		# readline's "tab: complete", so Tab did nothing there: use its own binding
+		if getattr(readline, "backend", "") == "editline" or "libedit" in (readline.__doc__ or ""):
+			readline.parse_and_bind("bind ^I rl_complete")
+		else:
+			readline.parse_and_bind("tab: complete")
 		readline.set_completer(self._autocompletion)
 		readline.set_completion_display_matches_hook(self._matchDisplayHook)
 
@@ -333,8 +338,17 @@ class Interpreter:
 		'''
 		This method enables the suggestion mode.
 		'''
-		keyboard.on_release(self._updateInput)
-		keyboard.on_press_key("enter",self._clearSuggestion)
+		# keyboard hooks the physical keyboard (/dev/input, dumpkeys): unavailable in a container, over
+		# SSH or without the kbd tools. Keep the prompt and Tab completion working without suggestions.
+		try:
+			keyboard.on_release(self._updateInput)
+			keyboard.on_press_key("enter",self._clearSuggestion)
+		except Exception:
+			self.suggestionMode = False
+			try:
+				keyboard.unhook_all()
+			except Exception:
+				pass
 
 	def _disableSuggestion(self):
 		'''

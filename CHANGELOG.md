@@ -1,3 +1,11 @@
+version 1.3
+
+* Python 3.12+ support (tested with 3.13 and 3.14): modules and scenarios are loaded with importlib (the imp module was removed in Python 3.12); invalid escape sequences fixed
+* scapy 2.6 to 2.8 support: HCI\_Cmd\_Write\_Connect\_Accept\_Timeout, HCI\_Cmd\_Write\_LE\_Host\_Support and HCI\_Cmd\_LE\_Enable\_Encryption replace the names scapy removed, with a fallback to the old names on scapy 2.5
+* Interpreter: Tab completion works with libedit-based readline (macOS, uv's standalone Pythons)
+* Interpreter: starts without a usable physical keyboard (container, SSH, no kbd tools): parameter suggestions are turned off instead of crashing
+* Fixed NameError / AttributeError on several code paths: BTLEJack send while connected, HackRF SCAN\_RSP advertising, empty BLE PDUs on non-HCI devices, Zigbee association response, Bluetooth L2CAP configuration response, IRma, PCAP device errors, configuration file errors, ir\_sniff
+
 version 1.2
 
 * Added InjectaBLE attack support, a new Bluetooth Low Energy attack allowing to inject packets into an established connection

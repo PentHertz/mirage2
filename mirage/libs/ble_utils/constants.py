@@ -21,6 +21,7 @@ ADV_DIRECT_IND			= 0x1
 ADV_SCAN_IND 			= 0x2
 ADV_NONCONN_IND 		= 0x3
 SCAN_RSP			= 0x4
+SCAN_REQ			= 0x5	# HackRF advertiser only (used by ble_utils/hackrf.py)
 ADV_DIRECT_IND_LOW		= 0x4
 
 # ATT Error Codes

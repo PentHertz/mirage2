@@ -1,4 +1,5 @@
 import configparser
+from mirage.libs import io
 
 class Config:
 	'''

@@ -62,7 +62,7 @@ class ble_pair(module.WirelessModule):
 		return tk
 
 	def keyGeneration(self,size=16):
-		return os.urandom(size)
+		return urandom(size)
 
 	def pairingMethodSelection(self):
 		self.secureConnections = self.responderAuthReq.secureConnections and self.initiatorAuthReq.secureConnections

@@ -1,4 +1,4 @@
-from mirage.libs import ir,utils
+from mirage.libs import ir,utils,io
 from mirage.core import module
 
 

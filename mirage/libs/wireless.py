@@ -316,7 +316,7 @@ class Receiver(PacketQueue):
 		It is linked to an *event*, which is a string indicating when should the callback be called.
 		Three formats exists describing an event :
 
-		  * *\** : indicating "the callback is called every times a packet is received"
+		  * *\\** : indicating "the callback is called every times a packet is received"
 		  * *n* : indicating "the callback is called every times n packets have been received"
 		  * *packetType* : indicating "the callback is called every times a packet of type 'packetType' is received"
 
@@ -325,7 +325,7 @@ class Receiver(PacketQueue):
 		+----------------------+-------------------------------+
 		| Event                |  Description                  |
 		+======================+===============================+
-		| \*                   |  every packet                 |
+		| \\*                   |  every packet                 |
 		+----------------------+-------------------------------+
 		| 3                    |  every 3 packets              |
 		+----------------------+-------------------------------+

@@ -49,8 +49,8 @@ class ZigbeeEmitter(wireless.Emitter):
 							dest_panid=packet.destPanID,
 							src_addr=packet.srcAddr
 					)/Dot15d4CmdAssocResp(
-							short_address=frame.assignedAddr,
-							association_status=status
+							short_address=packet.assignedAddr,
+							association_status=packet.status
 					)
 
 			elif isinstance(packet,ZigbeeDataRequest):

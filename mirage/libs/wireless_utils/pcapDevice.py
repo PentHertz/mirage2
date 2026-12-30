@@ -2,7 +2,7 @@ from mirage.libs import io,utils
 from mirage.libs.wireless_utils.device import Device
 from os.path import isfile
 from struct import unpack,pack
-import time
+import time,errno
 
 class PCAPDevice(Device):
 	'''

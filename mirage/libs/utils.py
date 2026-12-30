@@ -1,5 +1,26 @@
-import psutil,time,os,sys,string,random,imp
+import psutil,time,os,sys,string,random
+import importlib.machinery,importlib.util
 from os.path import expanduser,exists
+
+def loadSource(name, path):
+	'''
+	This function loads the Python source file ``path`` as the module ``name`` and registers it in ``sys.modules``,
+	like ``imp.load_source`` did before the ``imp`` module was removed (Python 3.12).
+
+	:param name: name of the module
+	:type name: str
+	:param path: path of the Python source file
+	:type path: str
+	:return: the loaded module
+	:rtype: module
+
+	'''
+	loader = importlib.machinery.SourceFileLoader(name, path)
+	spec = importlib.util.spec_from_file_location(name, path, loader=loader)
+	module = importlib.util.module_from_spec(spec)
+	sys.modules[name] = module
+	loader.exec_module(module)
+	return module
 
 def generateModulesDictionary(moduleDir, moduleUserDir):
 	'''
@@ -17,11 +38,11 @@ def generateModulesDictionary(moduleDir, moduleUserDir):
 
 	for module in os.listdir(moduleDir):
 		if os.path.isfile(moduleDir+"/"+module) and module[-3:] == ".py" and module != "__init__.py":
-			modules[module[:-3]] = imp.load_source(module[:-3],moduleDir + "/"+module)
+			modules[module[:-3]] = loadSource(module[:-3],moduleDir + "/"+module)
 		
 	for module in os.listdir(moduleUserDir):
 		if os.path.isfile(moduleUserDir+"/"+module) and module[-3:] == ".py" and module != "__init__.py":
-			modules[module[:-3]] = imp.load_source(module[:-3],moduleUserDir + "/"+module)
+			modules[module[:-3]] = loadSource(module[:-3],moduleUserDir + "/"+module)
 
 	return modules
 
@@ -41,11 +62,11 @@ def generateScenariosDictionary(scenariosDir, scenariosUserDir):
 	scenarios = {}
 	for scenario in os.listdir(scenariosDir):
 		if os.path.isfile(scenariosDir+"/"+scenario) and scenario[-3:] == ".py" and scenario != "__init__.py":
-			scenarios[scenario[:-3]]=imp.load_source(scenario[:-3],scenariosDir + "/"+scenario)
+			scenarios[scenario[:-3]]=loadSource(scenario[:-3],scenariosDir + "/"+scenario)
 		
 	for scenario in os.listdir(scenariosUserDir):
 		if os.path.isfile(scenariosUserDir+"/"+scenario) and scenario[-3:] == ".py" and scenario != "__init__.py":
-			scenarios[scenario[:-3]]=imp.load_source(scenario[:-3],scenariosUserDir + "/"+scenario)
+			scenarios[scenario[:-3]]=loadSource(scenario[:-3],scenariosUserDir + "/"+scenario)
 
 	return scenarios
 

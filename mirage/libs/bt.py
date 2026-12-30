@@ -1,4 +1,12 @@
 from scapy.all import *
+# scapy 2.6 renamed three HCI commands (same opcodes and default fields): use the new names, and
+# map them to the old ones on an older scapy
+try:
+	from scapy.layers.bluetooth import HCI_Cmd_Write_Connect_Accept_Timeout, HCI_Cmd_Write_LE_Host_Support, HCI_Cmd_LE_Enable_Encryption
+except ImportError:
+	from scapy.layers.bluetooth import HCI_Cmd_Connect_Accept_Timeout as HCI_Cmd_Write_Connect_Accept_Timeout
+	from scapy.layers.bluetooth import HCI_Cmd_LE_Host_Supported as HCI_Cmd_Write_LE_Host_Support
+	from scapy.layers.bluetooth import HCI_Cmd_LE_Start_Encryption_Request as HCI_Cmd_LE_Enable_Encryption
 from queue import Queue
 from threading import Lock
 from mirage.core.module import WirelessModule
@@ -40,7 +48,7 @@ class BtHCIDevice(wireless.Device):
 		self._internalCommand(HCI_Cmd_Reset())
 		self._internalCommand(HCI_Cmd_Set_Event_Mask(mask=b"\xFF\xFF\xFB\xFF\x07\xF8\xBF\x3D"))
 		self._internalCommand(HCI_Cmd_Write_Inquiry_Mode(inquiry_mode=0x02))
-		self._internalCommand(HCI_Cmd_Connect_Accept_Timeout())
+		self._internalCommand(HCI_Cmd_Write_Connect_Accept_Timeout())
 		self._exitCommandMode()
 
 	def init(self):
@@ -603,7 +611,7 @@ class BluetoothReceiver(wireless.Receiver):
 			elif L2CAP_ConfReq in packet:
 				return BluetoothL2CAPConfigurationRequest(dcid=packet.dcid,flags=packet.flags, connectionHandle=packet.handle)
 			elif L2CAP_ConfResp in packet:
-				return BluetoothL2CAPConfigurationResponse(scid=packet.scid,flags=packets.flags,result=packet.result, connectionHandle=packet.handle)
+				return BluetoothL2CAPConfigurationResponse(scid=packet.scid,flags=packet.flags,result=packet.result, connectionHandle=packet.handle)
 			return new
 
 

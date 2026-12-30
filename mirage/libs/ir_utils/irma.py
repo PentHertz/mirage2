@@ -2,7 +2,7 @@ from serial import Serial,SerialException
 from serial.tools.list_ports import comports
 from mirage.libs.wireless import Device
 from mirage.libs.ir_utils.scapy_irma_layers import *
-from mirage.libs import io
+from mirage.libs import io,utils
 
 class IRMADevice(Device):
 	'''

@@ -1,4 +1,12 @@
 from scapy.all import *
+# scapy 2.6 renamed three HCI commands (same opcodes and default fields): use the new names, and
+# map them to the old ones on an older scapy
+try:
+	from scapy.layers.bluetooth import HCI_Cmd_Write_Connect_Accept_Timeout, HCI_Cmd_Write_LE_Host_Support, HCI_Cmd_LE_Enable_Encryption
+except ImportError:
+	from scapy.layers.bluetooth import HCI_Cmd_Connect_Accept_Timeout as HCI_Cmd_Write_Connect_Accept_Timeout
+	from scapy.layers.bluetooth import HCI_Cmd_LE_Host_Supported as HCI_Cmd_Write_LE_Host_Support
+	from scapy.layers.bluetooth import HCI_Cmd_LE_Start_Encryption_Request as HCI_Cmd_LE_Enable_Encryption
 from mirage.core.module import WirelessModule
 from mirage.libs.ble_utils.scapy_hci_layers import *
 from mirage.libs.ble_utils.packets import *
@@ -127,9 +135,9 @@ class BLEHCIDevice(bt.BtHCIDevice):
 		self._enterCommandMode()
 		self._internalCommand(HCI_Cmd_Reset())
 		self._internalCommand(HCI_Cmd_Set_Event_Filter())
-		self._internalCommand(HCI_Cmd_Connect_Accept_Timeout())
+		self._internalCommand(HCI_Cmd_Write_Connect_Accept_Timeout())
 		self._internalCommand(HCI_Cmd_Set_Event_Mask())
-		self._internalCommand(HCI_Cmd_LE_Host_Supported())
+		self._internalCommand(HCI_Cmd_Write_LE_Host_Support())
 		self._exitCommandMode()
 
 		self.capabilities = ["SCANNING", "ADVERTISING", "INITIATING_CONNECTION", "RECEIVING_CONNECTION", "COMMUNICATING_AS_MASTER", "COMMUNICATING_AS_SLAVE"]
@@ -476,7 +484,7 @@ class BLEHCIDevice(bt.BtHCIDevice):
 		'''
 		self._enterCommandMode()
 		handle = self.getCurrentHandle()
-		self._internalCommand(HCI_Cmd_LE_Start_Encryption_Request(
+		self._internalCommand(HCI_Cmd_LE_Enable_Encryption(
 									handle=handle,
 									rand=rand,
 									ediv=ediv,
@@ -558,7 +566,7 @@ class BLEEmitter(wireless.Emitter):
 							packet.packet /= HCI_Command_Hdr()/HCI_Cmd_Disconnect(handle=handle)
 
 						elif isinstance(packet,BLELongTermKeyRequest):
-							packet.packet /= HCI_Command_Hdr()/HCI_Cmd_LE_Start_Encryption_Request(
+							packet.packet /= HCI_Command_Hdr()/HCI_Cmd_LE_Enable_Encryption(
 											handle=handle,
 											rand=packet.rand,
 											ediv=packet.ediv,
@@ -627,7 +635,7 @@ class BLEEmitter(wireless.Emitter):
 						if isinstance(packet,BLEDisconnect):
 							packet.packet /= BTLE_CTRL(opcode=0x02)
 						elif isinstance(packet,BLEEmptyPDU):
-							data.LLID = 1
+							packet.packet[BTLE_DATA].LLID = 1
 						elif isinstance(packet,BLEControlPDU):
 							optcode = 0
 							if packet.type == "LL_CONNECTION_UPDATE_REQ":
@@ -1151,7 +1159,7 @@ class BLEReceiver(wireless.Receiver):
 											l2capCmdId = packet.id,
 											connectionHandle = packet.handle,
 											moveResult=packet.move_result)
-				elif HCI_Cmd_LE_Start_Encryption_Request in packet:
+				elif HCI_Cmd_LE_Enable_Encryption in packet:
 					return BLELongTermKeyRequest(
 									connectionHandle = packet.handle,
 									rand = packet.rand,

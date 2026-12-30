@@ -1,4 +1,4 @@
-import os, sys, imp
+import os, sys
 from mirage.core.app import App
 from mirage.libs.utils import getHomeDir,generateModulesDictionary
 

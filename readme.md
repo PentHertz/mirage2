@@ -1,4 +1,4 @@
-MIRAGE - 1.2
+MIRAGE - 1.3
 =============
 
 DEPRECATION WARNING
@@ -17,6 +17,39 @@ See you on the other side:
 * **WHAD website:** [https://whad.io](https://whad.io)
 * **WHAD documentation:** [https://whad.readthedocs.io/en/latest/](https://whad.readthedocs.io/en/latest/)
  
+
+About version 1.3
+-----------------
+Version 1.3 keeps Mirage working on current systems. It is a compatibility update of the original
+project (see the deprecation note above): it adds no new attacks.
+
+* **Python 3.12 and later** (tested with 3.13 and 3.14): modules and scenarios are loaded with
+  `importlib` instead of the `imp` module, which Python 3.12 removed, and invalid escape sequences
+  are fixed.
+* **scapy 2.6 to 2.8** (and still 2.5): the three HCI commands scapy renamed are used under their new
+  names (`HCI_Cmd_Write_Connect_Accept_Timeout`, `HCI_Cmd_Write_LE_Host_Support`,
+  `HCI_Cmd_LE_Enable_Encryption`), with the old names as a fallback on an older scapy.
+* **Tab completion in the interpreter** works again with Python builds whose `readline` is libedit
+  (macOS, and the standalone Pythons that `uv` installs), where Tab used to do nothing.
+* **The interpreter starts without a physical keyboard.** The parameter suggestions hook the keyboard
+  through `/dev/input` and `dumpkeys`; in a container, over SSH or without the `kbd` tools Mirage now
+  turns them off instead of crashing, and Tab completion keeps working.
+* Several bugs that raised `NameError` or `AttributeError` on some code paths are fixed: BTLEJack
+  sends while connected, HackRF advertising with `SCAN_RSP`, empty BLE PDUs on non-HCI devices,
+  Zigbee association responses, Bluetooth L2CAP configuration responses, IRma waits, and errors
+  reported by the PCAP device, configuration files and `ir_sniff`.
+
+Installation
+------------
+```sh
+python3 -m venv mirage-env && . mirage-env/bin/activate
+pip install .
+mirage --list        # modules by protocol
+sudo mirage          # interactive interpreter (HCI devices need root)
+```
+The parameter suggestions in the interpreter also need the `kbd` package (`dumpkeys`) and access to
+`/dev/input`; everything else works without them.
+
 
 Description
 -----------

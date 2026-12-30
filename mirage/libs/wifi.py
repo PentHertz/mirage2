@@ -6,6 +6,9 @@ from mirage.libs.wifi_utils.constants import *
 from threading import Lock
 from scapy.all import *
 import os,socket,fcntl,array,struct
+
+# <net/if.h>: scapy.all no longer exports it since scapy 2.6
+IFF_UP = 0x1
 class WifiDevice(wireless.Device):
 	'''
 	This device allows to communicate with a WiFi Device.
